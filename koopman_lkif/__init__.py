@@ -1,4 +1,4 @@
-"""Minimal source-wise weak-action Koopman-LKIF package."""
+"""Koopman based Liang information-flow estimators."""
 
 from .dictionary import (
     NystromRBFSegmentDictionary,

@@ -1,4 +1,4 @@
-"""Source-wise all-target weak-action LKIF estimator."""
+"""Source-wise weak-action estimator for Liang information flow."""
 
 from __future__ import annotations
 
@@ -37,12 +37,11 @@ class SourcewiseFlowResult:
 
 
 class SourcewiseWeakLKIF:
-    """Estimate all ``T_{source->target}`` for each source in one solve.
+    """Estimate all outgoing flows for a fixed source in one solve.
 
-    The estimator uses segment-level polynomial dictionaries.  For a fixed
-    source ``s``, it constructs one centered weak-action design matrix and one
-    regularized normal system, then solves a multi-output regression whose
-    columns contain the weak derivative responses for all targets ``r != s``.
+    For a fixed source ``s``, the estimator constructs one centered weak-action
+    design matrix and solves a multi-output regression for all targets
+    ``r != s``.
     """
 
     def __init__(
@@ -102,8 +101,25 @@ class SourcewiseWeakLKIF:
     def _prepare_segment_dictionary(cls, dictionary, data_block):
         cls._validate_segment_dictionary(dictionary)
         if cls._is_fitted_segment_dictionary(dictionary):
-            return dictionary
-        return cls._validate_segment_dictionary(dictionary.fit(data_block))
+            prepared = dictionary
+        else:
+            prepared = cls._validate_segment_dictionary(dictionary.fit(data_block))
+        cls._validate_constant_feature(prepared, data_block)
+        return prepared
+
+    @staticmethod
+    def _validate_constant_feature(dictionary, data_block):
+        features = np.asarray(dictionary.transform(data_block), dtype=float)
+        if features.ndim != 2 or features.shape[0] != data_block.shape[0]:
+            raise ValueError(
+                "segment dictionary transform must return one 2D row per sample"
+            )
+        if features.shape[1] != int(dictionary.size):
+            raise ValueError("segment dictionary size does not match its transform")
+        if features.shape[1] == 0 or not np.allclose(features[:, 0], 1.0):
+            raise ValueError(
+                "segment dictionaries must provide a constant-one feature in column 0"
+            )
 
     @staticmethod
     def _is_fitted_segment_dictionary(dictionary) -> bool:
@@ -238,7 +254,7 @@ class SourcewiseWeakLKIF:
         predictions = _quiet_matmul(design, coefficients)
         weak_r2_by_column = _column_r2(response_matrix, predictions)
 
-        # Only retain targets inside active_targets (if specified)
+        # Keep only targets requested by the caller.
         retain_targets = set(non_source_ids)
         if active_targets is not None:
             retain_targets = retain_targets & active_targets
@@ -305,13 +321,7 @@ def _column_r2(y, y_hat):
 
 
 def _quiet_matmul(lhs: np.ndarray, rhs: np.ndarray) -> np.ndarray:
-    """Evaluate matrix products without noisy floating-point warnings.
-
-    Some BLAS backends emit transient overflow or invalid warnings even when
-    the operands and final result remain finite in these weak-action systems.
-    The estimator only uses the final finite product, so we suppress those
-    spurious warnings locally instead of polluting validation runs.
-    """
+    """Multiply arrays with local suppression of floating-point warnings."""
 
     with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
         return lhs @ rhs

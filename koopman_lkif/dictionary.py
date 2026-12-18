@@ -1,9 +1,4 @@
-"""Segment-level observable dictionaries.
-
-This is the active merged dictionary module for the rebuilt package.  The old
-``dictionaries.py`` and ``dictionaries_extended.py`` implementations were
-archived with the legacy EEG-oriented code.
-"""
+"""Observable dictionaries for segment based estimators."""
 
 from __future__ import annotations
 
@@ -63,12 +58,7 @@ class PolynomialSegmentDictionary:
 
 
 class PCAPolynomialSegmentDictionary:
-    """Polynomial dictionary after data-driven PCA coordinates.
-
-    The constant feature is kept explicitly.  PCA is fitted only on the data
-    passed to ``fit``; downstream estimators should therefore fit this
-    dictionary on the training fold or transition origins they intend to use.
-    """
+    """Polynomial dictionary after projection onto data driven PCA coordinates."""
 
     def __init__(
         self,
@@ -138,7 +128,7 @@ class PCAPolynomialSegmentDictionary:
 
 
 class NystromRBFSegmentDictionary:
-    """Finite RBF-kernel dictionary using data-selected landmarks."""
+    """Finite Nyström RBF dictionary with data selected landmarks."""
 
     def __init__(
         self,
@@ -206,7 +196,7 @@ class NystromRBFSegmentDictionary:
 
 
 class PhaseFourierSegmentDictionary:
-    """Small phase/radius Fourier dictionary for 2D oscillator segments."""
+    """Phase and radius Fourier dictionary for two dimensional segments."""
 
     def __init__(
         self,

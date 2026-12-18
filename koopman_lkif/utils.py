@@ -1,4 +1,4 @@
-"""Numerical helpers for source-wise LKIF."""
+"""Numerical helpers for source-wise Liang information flow."""
 
 from __future__ import annotations
 
