@@ -1,0 +1,3 @@
+[submodule "external/LK_info_flow"]
+	path = external/LK_info_flow
+	url = https://github.com/NCOADS/LK_info_flow.git

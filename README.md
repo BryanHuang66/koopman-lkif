@@ -4,9 +4,21 @@ Python implementation of a source-wise weak-action estimator for Liang--Kleeman 
 
 ## Installation
 
-```bash
-python -m pip install -r requirements.txt
-```
+Clone with the pinned external linear-LKIF submodule and install the
+dependencies:
+
+    git clone --recurse-submodules https://github.com/BryanHuang66/koopman-lkif.git
+    cd koopman-lkif
+    python -m pip install -r requirements.txt
+
+If this repository was cloned without submodules, initialize the dependency:
+
+    git submodule update --init --recursive
+
+The financial comparison and direct linear significance test use the
+NCOADS/LK_info_flow submodule, pinned to commit
+5f15acb430f56a9886db18209a3c802df3ea4627. The notebook calls that
+implementation rather than maintaining a duplicate linear estimator here.
 
 ## Basic use
 
@@ -41,5 +53,6 @@ The package includes polynomial, PCA polynomial, Nyström RBF, and phase Fourier
 koopman_lkif/   Python package
 scripts/        experiment scripts
 tests/          tests
+external/       pinned LK_info_flow Git submodule
 walkthrough.ipynb
 ```
